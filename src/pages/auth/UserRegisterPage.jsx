@@ -19,7 +19,7 @@ const schema = z
     email: z.string().email('Valid email address is required'),
     phone: z.string().min(7, 'Phone number is required'),
     organizationIdentifier: z.string().min(2, 'Select or enter an organization'),
-    departmentId: z.string().min(1, 'Department is required'),
+    departmentName: z.string().min(2, 'Department is required'),
     employeeId: z.string().optional(),
     password: z.string().min(8, 'Password must be at least 8 characters'),
     confirmPassword: z.string(),
@@ -49,7 +49,7 @@ export default function UserRegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { acceptTerms: false, organizationIdentifier: '', departmentId: '' },
+    defaultValues: { acceptTerms: false, organizationIdentifier: '', departmentName: '' },
   });
 
   const selectedOrgIdentifier = watch('organizationIdentifier');
@@ -140,7 +140,7 @@ export default function UserRegisterPage() {
                 {...register('organizationIdentifier')}
                 onChange={(e) => {
                   setValue('organizationIdentifier', e.target.value);
-                  setValue('departmentId', '');
+                  setValue('departmentName', '');
                 }}
               >
                 <option value="">Select organization...</option>
@@ -164,17 +164,22 @@ export default function UserRegisterPage() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
-              <Label htmlFor="departmentId">Department</Label>
-              <Select id="departmentId" {...register('departmentId')}>
-                <option value="">Select department...</option>
-                {departments.map((dept) => (
-                  <option key={dept.id} value={dept.id}>
-                    {dept.name}
-                  </option>
-                ))}
-              </Select>
-              {errors.departmentId && (
-                <p className="text-xs text-red-600">{errors.departmentId.message}</p>
+              <Label htmlFor="departmentName">Department</Label>
+              <Input
+                id="departmentName"
+                list="dept-suggestions"
+                placeholder="e.g. Engineering, HR, Operations"
+                {...register('departmentName')}
+              />
+              {departments.length > 0 && (
+                <datalist id="dept-suggestions">
+                  {departments.map((dept) => (
+                    <option key={dept.id} value={dept.name} />
+                  ))}
+                </datalist>
+              )}
+              {errors.departmentName && (
+                <p className="text-xs text-red-600">{errors.departmentName.message}</p>
               )}
             </div>
             <div className="space-y-1">
